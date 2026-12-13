@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ffe9b8">
 <title>Stellas bokstäver</title>
-<meta name="claude:search" content="Ett bokstavsspel för små barn med svenska alfabetet A–Ö och uppläst tal. Barnet trycker på bokstäver och hör dem med ett ord och en bild, smäller ballonger med rätt bokstav och stavar namn, spelar memory med bokstav och bild, matar ett hungrigt monster med bokstavskakor och samlar klistermärken. Färgglada stora knappar för surfplatta, likt en pratande pekbok eller ABC-app.">
+<meta name="claude:search" content="Ett bokstavsspel för små barn med svenska alfabetet A–Ö och uppläst tal. Barnet trycker på bokstäver och hör dem med ett ord och en bild, smäller ballonger med rätt bokstav och stavar namn, spelar memory med bokstav och bild, matar ett hungrigt monster med bokstavskakor, räknar djur, lär sig siffrorna 0–9 och samlar klistermärken. Färgglada stora knappar för surfplatta, likt en pratande pekbok eller ABC-app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -31,9 +31,9 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 
 #start{justify-content:center;gap:5vh;background:radial-gradient(circle at 50% 120%,#ffd36b 0 30%,transparent 31%),var(--bg)}
 #start h1{margin:0;display:flex;gap:1vw}
-#start h1 button{font-size:clamp(56px,11vw,120px);background:none;color:var(--c);text-shadow:0 6px 0 #0002;padding:0 .05em}
+#start h1 button{font-size:clamp(40px,min(11vw,16vh),120px);background:none;color:var(--c);text-shadow:0 6px 0 #0002;padding:0 .05em}
 .menu{display:flex;gap:4vw;flex-wrap:wrap;justify-content:center}
-.menu button{width:clamp(96px,min(22vw,26vh),200px);aspect-ratio:1;border-radius:32px;font-size:clamp(48px,min(11vw,13vh),104px);background:var(--c);box-shadow:0 10px 0 #0003}
+.menu button{width:clamp(72px,min(22vw,24vh),200px);aspect-ratio:1;border-radius:32px;font-size:clamp(36px,min(11vw,12vh),104px);background:var(--c);box-shadow:0 10px 0 #0003}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(72px,11vw,112px),1fr));gap:12px;width:100%;max-width:1100px;margin-top:84px;flex:1;overflow-y:auto;padding:4px 4px 24px}
 .tile{aspect-ratio:1;border-radius:24px;font-size:clamp(40px,6.5vw,68px);color:#fff;background:var(--c);box-shadow:0 7px 0 #0003;text-shadow:0 3px 0 #0003}
@@ -82,6 +82,21 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 .cookies{display:flex;gap:5vw;margin:auto 0}
 .cookie{width:min(26vw,22vh,150px);aspect-ratio:1;border-radius:50%;color:#fff;font-size:min(13vw,11vh,76px);text-shadow:0 3px 0 #0006;background:radial-gradient(circle at 28% 30%,#6b3e1f 0 6%,transparent 7%),radial-gradient(circle at 72% 58%,#6b3e1f 0 5%,transparent 6%),radial-gradient(circle at 38% 78%,#6b3e1f 0 5%,transparent 6%),#e0a458;box-shadow:inset -8px -10px 0 #0002,0 6px 0 #0003}
 
+.digits{grid-template-columns:repeat(5,minmax(0,1fr));max-width:min(760px,150vh);align-content:center}
+.digits .tile{font-size:min(14vw,10vh,96px)}
+@media (orientation:portrait){.digits{grid-template-columns:repeat(3,minmax(0,1fr))}.digits .zero{grid-column:2}}
+.show .pics{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:90vw;font-size:min(11vw,9vh);line-height:1.1}
+.show .pics span{animation:pop .3s}
+
+#count{background:linear-gradient(var(--sky),var(--bg))}
+.herd{flex:1;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;padding-top:70px}
+.critter{position:relative;width:var(--s);height:var(--s);padding:0;background:none;font-size:calc(var(--s) * .8);line-height:1}
+.critter.counted{animation:hop .35s}
+.critter.counted::after{content:attr(data-k);position:absolute;right:-6px;top:-6px;min-width:calc(var(--s) * .4);height:calc(var(--s) * .4);padding:0 4px;border-radius:999px;background:#ff4f8b;color:#fff;font-size:calc(var(--s) * .28);display:grid;place-items:center}
+.choices{display:flex;justify-content:center;gap:5vw;min-height:min(24vw,20vh,140px);margin-bottom:2vh}
+.choice{width:min(24vw,20vh,140px);aspect-ratio:1;border-radius:28px;background:var(--c);color:#fff;font-size:min(13vw,11vh,80px);box-shadow:0 7px 0 #0003;text-shadow:0 3px 0 #0003;animation:pop .35s}
+.choice.right{box-shadow:0 0 0 6px #fff,0 7px 0 #0003}
+
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(88px,20vw),1fr));gap:10px;width:100%;max-width:900px;margin-top:96px;overflow-y:auto;padding:4px 4px 24px;align-content:start}
 .book button{aspect-ratio:1;border-radius:20px;background:var(--card);font-size:min(12vw,56px);box-shadow:0 5px 0 #0002}
 .book button.missing{filter:grayscale(1);opacity:.18}
@@ -94,6 +109,7 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 @keyframes burst{to{transform:scale(1.6);opacity:0}}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes hop{50%{transform:translateY(-25%) scale(1.15)}}
 @keyframes flip{from{transform:rotateY(90deg)}}
 @keyframes chew{to{transform:scaleY(.15)}}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
@@ -113,8 +129,10 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
     <button data-go="name" style="--c:#ffca28" aria-label="Skriv ord">⭐</button>
     <button data-go="memory" style="--c:#8338ec" aria-label="Memory">🃏</button>
     <button data-go="monster" style="--c:#43aa8b" aria-label="Mata monstret">👾</button>
+    <button data-go="numbers" style="--c:#3a86ff" aria-label="Sifferpiano">🔢</button>
+    <button data-go="count" style="--c:#ff4f8b" aria-label="Räkna djuren">🧮</button>
   </nav>
-  <button class="corner again" data-go="book" aria-label="Klistermärken">📒<b id="count"></b></button>
+  <button class="corner again" data-go="book" aria-label="Klistermärken">📒<b id="stickerCount"></b></button>
 </section>
 
 <section class="screen" id="piano">
@@ -165,6 +183,19 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
     </g>
   </svg>
   <div class="cookies" id="cookies"></div>
+</section>
+
+<section class="screen" id="numbers">
+  <button class="corner home" data-go="start" aria-label="Hem">🏠</button>
+  <div class="grid digits" id="digits"></div>
+  <div class="show" id="numShow"></div>
+</section>
+
+<section class="screen" id="count">
+  <button class="corner home" data-go="start" aria-label="Hem">🏠</button>
+  <button class="corner again" id="countAgain" aria-label="Säg igen">🔊</button>
+  <div class="herd" id="herd"></div>
+  <div class="choices" id="choices"></div>
 </section>
 
 <section class="screen" id="book">
@@ -241,7 +272,7 @@ const confetti = () => {
 const STICKERS = "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐤 🦄 🐝 🦋 🐞 🐢 🐙 🦀 🐠 🐬 🐳 🦒 🐘 🦓 🦔 🦕 🦖 🌈 🌸 🍓 🍦 🚀 🎈".split(" ");
 const STICKER_KEY = "stella-stickers";
 let owned = (() => { try { return JSON.parse(localStorage.getItem(STICKER_KEY)) || []; } catch { return []; } })();
-const showCount = () => { $("count").textContent = owned.length || ""; };
+const showCount = () => { $("stickerCount").textContent = owned.length || ""; };
 const reward = async () => {
   const fresh = STICKERS.filter(s => !owned.includes(s));
   const sticker = pick(fresh.length ? fresh : STICKERS);
@@ -283,7 +314,7 @@ $("title").addEventListener("click", e => {
 $("grid").innerHTML = LETTERS.map(l =>
   `<button class="tile" data-ch="${l.ch}" style="--c:${byCh[l.ch].color}">${l.ch}</button>`).join("");
 let hideTimer;
-const hideShow = () => $("show").classList.remove("on");
+const hideShow = () => document.querySelectorAll(".show").forEach(x => x.classList.remove("on"));
 $("grid").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -485,8 +516,123 @@ $("cookies").addEventListener("click", async e => {
 });
 $("hungryAgain").addEventListener("click", () => food && !monsterLock && play(`hungry:${food.ch}`));
 
+// Sifferpiano: siffran visas och djuren räknas fram ett i taget
+const NUM_PICS = ["", "🐞", "🐸", "🐱", "🐰", "🐥", "🐟", "🐢", "🦆", "🐝"];
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+$("digits").innerHTML = DIGITS.map(n =>
+  `<button class="tile${n ? "" : " zero"}" data-n="${n}" style="--c:${COLORS[n]}">${n}</button>`).join("");
+let numRun = 0;
+$("digits").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const n = Number(b.dataset.n);
+  const run = ++numRun;
+  const v = visit;
+  const live = () => run === numRun && still(v);
+  const show = $("numShow");
+  show.style.setProperty("--c", COLORS[n]);
+  show.innerHTML = `<div class="big">${n}</div><div class="pics"></div>`;
+  show.classList.remove("on");
+  void show.offsetWidth;
+  show.classList.add("on");
+  clearTimeout(hideTimer);
+  if (n === 0) {
+    await play("zero");
+  } else {
+    for (let i = 1; i <= n; i++) {
+      if (!live()) return;
+      const pic = document.createElement("span");
+      pic.textContent = NUM_PICS[n];
+      show.lastChild.append(pic);
+      await play(`num:${i}`);
+    }
+    await sleep(300);
+    if (!live()) return;
+    await play(`num:${n}`);
+  }
+  if (live()) hideTimer = setTimeout(hideShow, 3000);
+});
+$("numShow").addEventListener("click", () => { numRun++; clearTimeout(hideTimer); hideShow(); stop(); });
+
+// Räkna djuren: tryck på varje djur, välj sedan antalet. Svårigheten följer henne.
+const COUNT_PICS = ["🐶", "🐱", "🐰", "🐸", "🐥", "🐞", "🐟", "🦆", "🐝", "🐢"];
+const COUNT_KEY = "stella-count-max";
+let countMax = (() => { try { return Math.min(20, Math.max(3, Number(localStorage.getItem(COUNT_KEY)) || 5)); } catch { return 5; } })();
+const setCountMax = n => {
+  countMax = Math.min(20, Math.max(3, n));
+  try { localStorage.setItem(COUNT_KEY, countMax); } catch {}
+};
+let total = 0;
+let counted = 0;
+let phase = "count";
+let missed = false;
+let countRound = 0;
+let countRight = 0;
+const newCount = () => {
+  countRound++;
+  const prev = total;
+  do total = 1 + Math.floor(Math.random() * countMax); while (total === prev);
+  counted = 0;
+  phase = "count";
+  missed = false;
+  const herd = $("herd");
+  const w = herd.clientWidth;
+  const h = herd.clientHeight - 70;
+  herd.style.setProperty("--s", Math.min(110, Math.floor(Math.sqrt((w * h) / total) * 0.62)) + "px");
+  const pic = pick(COUNT_PICS);
+  herd.innerHTML = Array.from({ length: total }, () => `<button class="critter">${pic}</button>`).join("");
+  $("choices").innerHTML = "";
+  play("countStart");
+};
+const showChoices = () => {
+  const near = [total - 2, total - 1, total + 1, total + 2].filter(n => n >= 1 && n <= 20);
+  $("choices").innerHTML = shuffle([total, ...shuffle(near).slice(0, 2)]).map((n, i) =>
+    `<button class="choice" data-n="${n}" style="--c:${COLORS[(n + i) % COLORS.length]}">${n}</button>`).join("");
+};
+$("herd").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b || phase !== "count" || b.classList.contains("counted")) return;
+  counted++;
+  b.dataset.k = counted;
+  b.classList.add("counted");
+  if (counted < total) { play(`num:${counted}`); return; }
+  // Valen visas direkt, så att ett avbrutet ljud aldrig kan låsa rundan.
+  phase = "answer";
+  showChoices();
+  const v = visit;
+  const r = countRound;
+  await play(`num:${counted}`);
+  if (still(v) && r === countRound && phase === "answer") play("howMany");
+});
+$("choices").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b || phase !== "answer") return;
+  const n = Number(b.dataset.n);
+  if (n !== total) {
+    wobble(b);
+    play(`num:${n}`);
+    if (!missed) { missed = true; setCountMax(countMax - 1); }
+    return;
+  }
+  phase = "done";
+  b.classList.add("right");
+  confetti();
+  if (!missed) setCountMax(countMax + 1);
+  const v = visit;
+  const r = countRound;
+  await play(pick(["praise0", "praise1", "praise2", "praise3"]));
+  if (!still(v) || r !== countRound) return;
+  countRight++;
+  if (countRight % 5 === 0) { await reward(); if (!still(v)) return; }
+  newCount();
+});
+$("countAgain").addEventListener("click", () => {
+  if (phase === "count") play("countStart");
+  else if (phase === "answer") play("howMany");
+});
+
 // Navigering
-const starters = { balloons: newRound, name: showPicker, memory: newMemory, monster: newMonster, book: renderBook };
+const starters = { balloons: newRound, name: showPicker, memory: newMemory, monster: newMonster, count: newCount, book: renderBook };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;

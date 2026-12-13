@@ -86,7 +86,12 @@ WORDS = [
 
 PRAISE = ["Bra jobbat!", "Hurra!", "Vad duktig du är!"]
 NAMES = {w for w, _ in WORDS}
+NUMBERS = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio",
+           "elva", "tolv", "tretton", "fjorton", "femton", "sexton", "sjutton", "arton", "nitton", "tjugo"]
 PHRASES = {
+    "zero": "Noll. Inga djur alls!",
+    "countStart": "Räkna djuren!",
+    "howMany": "Hur många är det?",
     "yum0": "Mums mums! Tack!",
     "yum1": "Mmm, vad gott!",
     "yum2": "Nam nam nam!",
@@ -133,6 +138,8 @@ def recipes() -> dict:
     r[f"praise{len(PRAISE)}"] = [say("Jättebra!"), pause(0.3), name("Stella")]
     for key, text in PHRASES.items():
         r[key] = [say(text)]
+    for n, text in enumerate(NUMBERS):
+        r[f"num:{n}"] = [say(f"{text}.")]
     for word, _ in WORDS:
         r[f"say:{word}"] = [name(word)]
         r[f"start:{word}"] = [say("Nu skriver vi"), pause(0.2), name(word)]
