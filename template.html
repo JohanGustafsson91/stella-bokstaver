@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stellas ABC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffe9b8">
 <title>Stellas bokstäver</title>
 <meta name="claude:search" content="Ett bokstavsspel för små barn med svenska alfabetet A–Ö och uppläst tal. Barnet trycker på bokstäver och hör dem med ett ord och en bild, smäller ballonger med rätt bokstav och bygger sitt namn. Färgglada stora knappar för surfplatta, likt en pratande pekbok eller ABC-app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,6 +290,9 @@ document.addEventListener("click", e => {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === b.dataset.go));
   starters[b.dataset.go]?.();
 });
+
+// Offline. Tillåts inte i alla miljöer (t.ex. inbäddad i claude.ai), därav try.
+try { navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch {}
 }
 </script>
 </body>
