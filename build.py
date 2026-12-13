@@ -67,6 +67,8 @@ WORDS = [
     ("farfar", "👴"),
     ("mormor", "👵"),
     ("morfar", "👴"),
+    ("godis", "🍭"),
+    ("tablettask", "🍬"),
 ]
 
 PRAISE = ["Bra jobbat!", "Hurra!", "Vad duktig du är!"]
