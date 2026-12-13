@@ -86,6 +86,14 @@ WORDS = [
 
 PRAISE = ["Bra jobbat!", "Hurra!", "Vad duktig du är!"]
 NAMES = {w for w, _ in WORDS}
+PHRASES = {
+    "yum0": "Mums mums! Tack!",
+    "yum1": "Mmm, vad gott!",
+    "yum2": "Nam nam nam!",
+    "sticker": "Du fick ett klistermärke!",
+    "memoryStart": "Hitta två som hör ihop!",
+    "memoryDone": "Du hittade alla!",
+}
 
 
 def spoken(word: str) -> str:
@@ -116,9 +124,15 @@ def recipes() -> dict:
             else [pause(0.25), say(f"som i {word}.")])
         r[f"find:{ch}"] = [say("Kan du hitta"), pause(0.25), say(letter)] + tail
         r[f"word:{ch}"] = [say(letter), pause(0.6), say(letter)] + tail
+        r[f"hungry:{ch}"] = [say("Jag är hungrig på"), pause(0.25), say(letter)] + tail
+        r[f"nope:{ch}"] = [say("Nej tack, det där är"), pause(0.2), say(letter)]
+        if word:
+            r[f"pic:{ch}"] = [name(word) if word in NAMES else say(f"{word}.")]
     for i, text in enumerate(PRAISE):
         r[f"praise{i}"] = [say(text)]
     r[f"praise{len(PRAISE)}"] = [say("Jättebra!"), pause(0.3), name("Stella")]
+    for key, text in PHRASES.items():
+        r[key] = [say(text)]
     for word, _ in WORDS:
         r[f"say:{word}"] = [name(word)]
         r[f"start:{word}"] = [say("Nu skriver vi"), pause(0.2), name(word)]
