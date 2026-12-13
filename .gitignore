@@ -1,0 +1,4 @@
+# Ljudcache – genereras av build.py (kräver macOS-rösten Alva Premium)
+audio/
+__pycache__/
+.DS_Store
