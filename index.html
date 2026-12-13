@@ -57,7 +57,8 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 .game{display:flex;flex-direction:column;align-items:center;width:100%}
 .slots{display:flex;gap:min(1.5vw,14px);margin-top:110px}
 .slot{width:min(calc(76vw / var(--n)),18vh,130px);aspect-ratio:.85;border:5px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:22px;display:grid;place-items:center;font-size:min(calc(60vw / var(--n)),14vh,100px);color:transparent}
-.slot.next{color:color-mix(in srgb,var(--ink) 25%,transparent);border-color:#ff4f8b;animation:pulse 1.2s ease-in-out infinite}
+/* Ledtråden syns en kort stund och göms sedan, så att det inte blir för lätt. */
+.slot.next{--ghost:color-mix(in srgb,var(--ink) 25%,transparent);color:var(--ghost);border-color:#ff4f8b;animation:pulse 1.2s ease-in-out infinite,hint 5s infinite}
 .slot.done{border:0;color:#fff;background:var(--c);box-shadow:0 7px 0 #0003;animation:pop .3s}
 .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:8vh}
 .tiles .tile{width:min(26vw,22vh,140px);font-size:min(15vw,13vh,80px)}
@@ -71,6 +72,7 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 @keyframes burst{to{transform:scale(1.6);opacity:0}}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes hint{0%,18%{color:var(--ghost)}28%,100%{color:transparent}}
 @keyframes wobble{20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
 @media (max-width:520px),(max-height:520px){.corner{width:60px;height:60px;font-size:30px}.grid{margin-top:68px;gap:8px}.slots{margin-top:84px}.pick{margin-top:76px}.field{padding-top:64px}.balloon::after{height:40px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -240,6 +242,13 @@ const showPicker = () => {
   $("game").hidden = true;
   $("restart").hidden = true;
 };
+// Startar om animationen så att ledtråden visas direkt igen.
+const showHint = () => {
+  const slot = $("slots").children[pos];
+  slot.classList.remove("next");
+  void slot.offsetWidth;
+  slot.classList.add("next");
+};
 const markNext = () => [...$("slots").children].forEach((s, i) => s.classList.toggle("next", i === pos));
 const startWord = w => {
   word = w;
@@ -264,7 +273,7 @@ $("tiles").addEventListener("click", async e => {
   const b = e.target.closest("button");
   if (!b || pos >= letters.length) return;
   const ch = b.dataset.ch;
-  if (ch !== letters[pos]) { wobble(b); play(`letter:${ch}`); return; }
+  if (ch !== letters[pos]) { wobble(b); play(`letter:${ch}`); showHint(); return; }
   b.classList.add("used");
   $("slots").children[pos].classList.add("done");
   pos++;
