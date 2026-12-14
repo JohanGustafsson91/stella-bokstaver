@@ -86,6 +86,17 @@ WORDS = [
 
 PRAISE = ["Bra jobbat!", "Hurra!", "Vad duktig du är!"]
 NAMES = {w for w, _ in WORDS}
+# Klistermärken: (bild, vad rösten säger). Bilden är nyckeln i det som sparats i webbläsaren – byt inte bilder.
+STICKERS = [
+    ("🐶", "Hund"), ("🐱", "Katt"), ("🐭", "Mus"), ("🐹", "Hamster"), ("🐰", "Kanin"),
+    ("🦊", "Räv"), ("🐻", "Björn"), ("🐼", "Panda"), ("🐨", "Koala"), ("🐯", "Tiger"),
+    ("🦁", "Lejon"), ("🐮", "Ko"), ("🐷", "Gris"), ("🐸", "Groda"), ("🐵", "Apa"),
+    ("🐔", "Höna"), ("🐧", "Pingvin"), ("🐤", "Kyckling"), ("🦄", "Enhörning"), ("🐝", "Bi"),
+    ("🦋", "Fjäril"), ("🐞", "Nyckelpiga"), ("🐢", "Sköldpadda"), ("🐙", "Bläckfisk"), ("🦀", "Krabba"),
+    ("🐠", "Fisk"), ("🐬", "Delfin"), ("🐳", "Val"), ("🦒", "Giraff"), ("🐘", "Elefant"),
+    ("🦓", "Zebra"), ("🦔", "Igelkott"), ("🦕", "Dinosaurie"), ("🦖", "Ti-rex"), ("🌈", "Regnbåge"),
+    ("🌸", "Blomma"), ("🍓", "Jordgubbe"), ("🍦", "Glass"), ("🚀", "Raket"), ("🎈", "Ballong"),
+]
 NUMBERS = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio",
            "elva", "tolv", "tretton", "fjorton", "femton", "sexton", "sjutton", "arton", "nitton", "tjugo"]
 PHRASES = {
@@ -138,6 +149,8 @@ def recipes() -> dict:
     r[f"praise{len(PRAISE)}"] = [say("Jättebra!"), pause(0.3), name("Stella")]
     for key, text in PHRASES.items():
         r[key] = [say(text)]
+    for pic, text in STICKERS:
+        r[f"sticker:{pic}"] = [say(f"{text}!")]
     for n, text in enumerate(NUMBERS):
         r[f"num:{n}"] = [say(f"{text}.")]
     for word, _ in WORDS:
@@ -196,7 +209,8 @@ def main() -> None:
     words = [{"word": w, "pic": pic} for w, pic in WORDS]
     audio_b64 = {k: base64.b64encode(v).decode() for k, v in audio.items()}
     html = (ROOT / "template.html").read_text(encoding="utf-8")
-    for marker, value in [("/*LETTERS*/[]", letters), ("/*WORDS*/[]", words), ("/*AUDIO*/{}", audio_b64)]:
+    for marker, value in [("/*LETTERS*/[]", letters), ("/*WORDS*/[]", words), ("/*AUDIO*/{}", audio_b64),
+                          ("/*STICKERS*/[]", [pic for pic, _ in STICKERS])]:
         assert marker in html, marker
         html = html.replace(marker, json.dumps(value, ensure_ascii=False))
     out = ROOT / "index.html"

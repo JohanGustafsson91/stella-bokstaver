@@ -269,7 +269,7 @@ const confetti = () => {
 };
 
 // Klistermärken. Sparas bara i den här webbläsaren/appen.
-const STICKERS = "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐤 🦄 🐝 🦋 🐞 🐢 🐙 🦀 🐠 🐬 🐳 🦒 🐘 🦓 🦔 🦕 🦖 🌈 🌸 🍓 🍦 🚀 🎈".split(" ");
+const STICKERS = /*STICKERS*/[];
 const STICKER_KEY = "stella-stickers";
 let owned = (() => { try { return JSON.parse(localStorage.getItem(STICKER_KEY)) || []; } catch { return []; } })();
 const showCount = () => { $("stickerCount").textContent = owned.length || ""; };
@@ -290,7 +290,9 @@ const reward = async () => {
     { transform: "translate(40vw,-45vh) scale(.1)", opacity: 0 },
   ], { duration: 2600, easing: "ease-in-out" });
   setTimeout(() => el.remove(), 2600);
+  const v = visit;
   await play("sticker");
+  if (still(v)) await play(`sticker:${sticker}`);
 };
 const renderBook = () => {
   $("stickers").innerHTML = STICKERS.map(s =>
@@ -298,7 +300,7 @@ const renderBook = () => {
 };
 $("stickers").addEventListener("click", e => {
   const b = e.target.closest("button:not(.missing)");
-  if (b) wobble(b);
+  if (b) { wobble(b); play(`sticker:${b.textContent}`); }
 });
 showCount();
 
