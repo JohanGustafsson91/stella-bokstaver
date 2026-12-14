@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ffe9b8">
 <title>Stellas bokstäver</title>
-<meta name="claude:search" content="Ett bokstavsspel för små barn med svenska alfabetet A–Ö och uppläst tal. Barnet trycker på bokstäver och hör dem med ett ord och en bild, smäller ballonger med rätt bokstav och stavar namn, spelar memory med bokstav och bild, matar ett hungrigt monster med bokstavskakor, räknar djur, lär sig siffrorna 0–9 och samlar klistermärken. Färgglada stora knappar för surfplatta, likt en pratande pekbok eller ABC-app.">
+<meta name="claude:search" content="Ett bokstavsspel för små barn med svenska alfabetet A–Ö och uppläst tal. Barnet trycker på bokstäver och hör dem med ett ord och en bild, smäller ballonger med rätt bokstav och stavar namn, spelar memory med bokstav och bild, matar ett hungrigt monster med bokstavskakor, räknar djur, lär sig siffrorna 0–9, hjälper tre bockar över en bro förbi ett troll och samlar klistermärken. Färgglada stora knappar för surfplatta, likt en pratande pekbok eller ABC-app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +97,20 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 .choice{width:min(24vw,20vh,140px);aspect-ratio:1;border-radius:28px;background:var(--c);color:#fff;font-size:min(13vw,11vh,80px);box-shadow:0 7px 0 #0003;text-shadow:0 3px 0 #0003;animation:pop .35s}
 .choice.right{box-shadow:0 0 0 6px #fff,0 7px 0 #0003}
 
+#bruse{background:linear-gradient(var(--sky),var(--bg))}
+.scene{position:relative;container-type:size;aspect-ratio:3/2;width:min(100%,calc((100vh - 130px - min(24vw,20vh,140px)) * 1.5));margin-top:72px;border-radius:24px;overflow:hidden;background:linear-gradient(#9fd8ff,#e6f6ff);box-shadow:0 8px 0 #0002}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.troll{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);transition:top .4s,opacity .7s}
+.troll.up{top:68%}
+.troll.fall{top:118%;opacity:0}
+.troll span{display:block;font-size:30cqh;line-height:1}
+.wfront{position:absolute;left:0;right:0;top:86%;bottom:0;background:#4fb3e8e6}
+.goat{position:absolute;line-height:1;transform:translate(-50%,-92%) scaleX(-1)}
+.splash{position:absolute;left:50%;top:80%;font-size:24cqh;transform:translate(-50%,-50%);animation:pop .4s}
+.stones{display:flex;justify-content:center;gap:5vw;margin:auto 0 2vh}
+@media (orientation:portrait){.scene{aspect-ratio:1;width:min(100%,calc(100vh - 130px - min(24vw,20vh,140px)))}}
+@media (orientation:landscape){#bruse{flex-direction:row;justify-content:center;gap:4vw}#bruse .scene{margin-top:0;align-self:center;width:min(70vw,calc((100vh - 40px) * 1.5))}#bruse .stones{flex-direction:column;gap:2vh;margin:0;align-self:center}#bruse .choice{width:min(24vw,17vh,140px);font-size:min(13vw,9vh,80px)}}
+
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(88px,20vw),1fr));gap:10px;width:100%;max-width:900px;margin-top:96px;overflow-y:auto;padding:4px 4px 24px;align-content:start}
 .book button{aspect-ratio:1;border-radius:20px;background:var(--card);font-size:min(12vw,56px);box-shadow:0 5px 0 #0002}
 .book button.missing{filter:grayscale(1);opacity:.18}
@@ -131,6 +145,7 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
     <button data-go="monster" style="--c:#43aa8b" aria-label="Mata monstret">👾</button>
     <button data-go="numbers" style="--c:#3a86ff" aria-label="Sifferpiano">🔢</button>
     <button data-go="count" style="--c:#ff4f8b" aria-label="Räkna djuren">🧮</button>
+    <button data-go="bruse" style="--c:#8d6e63" aria-label="Bockarna Bruse">🌉</button>
   </nav>
   <button class="corner again" data-go="book" aria-label="Klistermärken">📒<b id="stickerCount"></b></button>
 </section>
@@ -196,6 +211,24 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
   <button class="corner again" id="countAgain" aria-label="Säg igen">🔊</button>
   <div class="herd" id="herd"></div>
   <div class="choices" id="choices"></div>
+</section>
+
+<section class="screen" id="bruse">
+  <button class="corner home" data-go="start" aria-label="Hem">🏠</button>
+  <button class="corner again" id="bruseAgain" aria-label="Säg igen">🔊</button>
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect y="64" width="100" height="36" fill="#4fb3e8"/>
+      <path d="M8 76q3-2 6 0t6 0M60 88q3-2 6 0t6 0M80 72q3-2 6 0t6 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+      <path d="M0 52Q14 49 27 55L30 100H0Z" fill="#6cc070"/>
+      <path d="M100 52Q86 49 73 55L70 100H100Z" fill="#6cc070"/>
+      <path d="M30 51V43M40 47V39M50 45V37M60 47V39M70 51V43M30 43Q50 31 70 43" stroke="#7a4a1f" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>
+      <path d="M22 54Q50 36 78 54L78 59Q50 41 22 59Z" fill="#a0642d"/>
+    </svg>
+    <div class="troll" id="troll"><span>🧌</span></div>
+    <div class="wfront"></div>
+  </div>
+  <div class="stones" id="stones"></div>
 </section>
 
 <section class="screen" id="book">
@@ -633,8 +666,98 @@ $("countAgain").addEventListener("click", () => {
   else if (phase === "answer") play("howMany");
 });
 
+// Bockarna Bruse: bockarna går över i sagans ordning, trollet vill ha rätt bokstav
+const GOATS = [{ size: 17, home: 28, park: 92 }, { size: 22, home: 21, park: 84 }, { size: 28, home: 13, park: 75 }];
+const BRIDGE = [[22, 54], [36, 47.3], [50, 45], [64, 47.3], [78, 54]];
+const playSeq = async keys => { for (const k of keys) await play(k); };
+const place = (el, [x, y]) => { el.style.left = x + "%"; el.style.top = y + "%"; };
+// Väntar på tid, inte på animationen (samma skäl som monstret).
+const walk = (el, points, ms) => {
+  el.animate(points.map(([x, y]) => ({ left: x + "%", top: y + "%" })), { duration: ms });
+  place(el, points[points.length - 1]);
+  return sleep(ms);
+};
+let goatNo = 0;
+let bruseTarget = null;
+let bruseUsed = [];
+let bruseLock = false;
+const goatEl = i => $("scene").querySelector(`[data-goat="${i}"]`);
+const askTroll = first => playSeq([first ? "trollAsk" : "trollNext", `word:${bruseTarget.ch}`]);
+const nextGoat = first => {
+  bruseTarget = pick(BALLOON_POOL.filter(l => !bruseUsed.includes(l)));
+  bruseUsed = [...bruseUsed, bruseTarget];
+  const others = shuffle(BALLOON_POOL.filter(l => l !== bruseTarget && !soundsAlike(l.ch, bruseTarget.ch))).slice(0, 2);
+  $("stones").innerHTML = shuffle([bruseTarget, ...others]).map((l, i) =>
+    `<button class="choice" data-ch="${l.ch}" style="--c:${COLORS[(i + goatNo * 3) % COLORS.length]}">${l.ch}</button>`).join("");
+  $("troll").classList.add("up");
+  bruseLock = false;
+  askTroll(first);
+};
+const newBruse = () => {
+  goatNo = 0;
+  bruseUsed = [];
+  $("scene").querySelectorAll(".goat,.splash").forEach(el => el.remove());
+  $("troll").className = "troll";
+  GOATS.forEach((g, i) => {
+    const el = document.createElement("span");
+    el.className = "goat";
+    el.dataset.goat = i;
+    el.style.fontSize = g.size + "cqh";
+    el.textContent = "🐐";
+    place(el, [g.home, 53]);
+    $("scene").append(el);
+  });
+  nextGoat(true);
+};
+$("stones").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b || bruseLock) return;
+  if (b.dataset.ch !== bruseTarget.ch) {
+    wobble(b);
+    wobble($("troll").firstChild);
+    playSeq(["trollNo", `letter:${b.dataset.ch}`]);
+    return;
+  }
+  bruseLock = true;
+  const v = visit;
+  const g = GOATS[goatNo];
+  const el = goatEl(goatNo);
+  b.classList.add("right");
+  $("troll").classList.remove("up");
+  play("tripp");
+  if (goatNo < 2) {
+    await walk(el, [[g.home, 53], ...BRIDGE, [g.park, 52]], 2400);
+    if (!still(v)) return;
+    goatNo++;
+    nextGoat(false);
+    return;
+  }
+  // Stora bocken stångar trollet i bäcken
+  await walk(el, [[g.home, 53], ...BRIDGE.slice(0, 3)], 1400);
+  if (!still(v)) return;
+  $("troll").classList.add("up");
+  await sleep(400);
+  if (!still(v)) return;
+  $("troll").classList.add("fall");
+  const splash = document.createElement("span");
+  splash.className = "splash";
+  splash.textContent = "💦";
+  $("scene").append(splash);
+  await play("splash");
+  if (!still(v)) return;
+  await walk(el, [...BRIDGE.slice(2), [g.park, 52]], 1200);
+  if (!still(v)) return;
+  confetti();
+  await play("sagaEnd");
+  if (!still(v)) return;
+  await reward();
+  await sleep(1500);
+  if (still(v)) newBruse();
+});
+$("bruseAgain").addEventListener("click", () => bruseTarget && !bruseLock && askTroll(false));
+
 // Navigering
-const starters = { balloons: newRound, name: showPicker, memory: newMemory, monster: newMonster, count: newCount, book: renderBook };
+const starters = { balloons: newRound, name: showPicker, memory: newMemory, monster: newMonster, count: newCount, bruse: newBruse, book: renderBook };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (!b) return;
