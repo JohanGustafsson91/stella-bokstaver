@@ -109,6 +109,7 @@ PHRASES = {
     "tripp": "Tripp, trapp, tripp, trapp!",
     "splash": "Plask! Där åkte trollet i vattnet!",
     "sagaEnd": "Snipp, snapp, snut, så var sagan slut!",
+    "trollWins": "Ha ha! Nu får ingen gå över min bro! Vi börjar om!",
     "yum0": "Mums mums! Tack!",
     "yum1": "Mmm, vad gott!",
     "yum2": "Nam nam nam!",

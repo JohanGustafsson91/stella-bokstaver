@@ -107,6 +107,13 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
 .wfront{position:absolute;left:0;right:0;top:86%;bottom:0;background:#4fb3e8e6}
 .goat{position:absolute;line-height:1;transform:translate(-50%,-92%) scaleX(-1)}
 .splash{position:absolute;left:50%;top:80%;font-size:24cqh;transform:translate(-50%,-50%);animation:pop .4s}
+.lives{position:absolute;top:3%;left:50%;transform:translateX(-50%);display:flex;gap:1.5cqh;font-size:10cqh;line-height:1}
+.lives .lost{opacity:.25;filter:grayscale(1)}
+#stones .choice.right{animation:pulse .5s 4}
+#stones .choice.tried{opacity:.45}
+#stones.wait .choice{opacity:.3}
+.field>button,.cookies>button,.stones>button{transition:transform .08s,opacity .2s,filter .2s,scale .2s}
+.wait>button{opacity:.3;filter:grayscale(.7);scale:.88}
 .stones{display:flex;justify-content:center;gap:5vw;margin:auto 0 2vh}
 @media (orientation:portrait){.scene{aspect-ratio:1;width:min(100%,calc(100vh - 130px - min(24vw,20vh,140px)))}}
 @media (orientation:landscape){#bruse{flex-direction:row;justify-content:center;gap:4vw}#bruse .scene{margin-top:0;align-self:center;width:min(70vw,calc((100vh - 40px) * 1.5))}#bruse .stones{flex-direction:column;gap:2vh;margin:0;align-self:center}#bruse .choice{width:min(24vw,17vh,140px);font-size:min(13vw,9vh,80px)}}
@@ -227,6 +234,7 @@ button:focus-visible{outline:4px solid #ff4f8b;outline-offset:3px}
     </svg>
     <div class="troll" id="troll"><span>🧌</span></div>
     <div class="wfront"></div>
+    <div class="lives" id="lives" aria-label="Försök kvar"></div>
   </div>
   <div class="stones" id="stones"></div>
 </section>
@@ -273,6 +281,19 @@ const play = async key => {
   return new Promise(done => { src.onended = () => { playing = null; done(); }; src.start(); });
 };
 document.addEventListener("pointerdown", () => { if (ctx.state !== "running") ctx.resume().catch(() => {}); });
+const playSeq = async keys => { for (const k of keys) await play(k); };
+
+// Svarsknapparna (barnen till el) är låsta medan rösten pratar, så att hon måste lyssna klart.
+// Spärren släpper efter maxMs även om ljudet aldrig blir klart, så spelet inte kan fastna.
+const talkIds = new Map();
+const speak = async (el, keys, maxMs) => {
+  const id = (talkIds.get(el) || 0) + 1;
+  talkIds.set(el, id);
+  el.classList.add("wait");
+  await Promise.race([playSeq(keys), sleep(maxMs)]);
+  if (talkIds.get(el) === id) el.classList.remove("wait");
+};
+const waiting = el => el.classList.contains("wait");
 
 // Varje skärmbyte får ett nytt nummer, så att väntande uppläsning inte fortsätter på fel skärm.
 let visit = 0;
@@ -379,12 +400,12 @@ const newRound = () => {
   $("field").innerHTML = choices.map((l, i) =>
     `<button class="balloon" data-ch="${l.ch}" style="--c:${pick(COLORS)};--d:${-i * 0.7}s">${l.ch}</button>`).join("");
   locked = false;
-  play(`find:${target.ch}`);
+  speak($("field"), [`find:${target.ch}`], 8000);
 };
 $("field").addEventListener("click", async e => {
   const b = e.target.closest("button");
-  if (!b || locked) return;
-  if (b.dataset.ch !== target.ch) { wobble(b); play(`letter:${b.dataset.ch}`); return; }
+  if (!b || locked || waiting($("field"))) return;
+  if (b.dataset.ch !== target.ch) { wobble(b); speak($("field"), [`letter:${b.dataset.ch}`], 3000); return; }
   locked = true;
   const v = visit;
   b.classList.add("pop");
@@ -396,7 +417,7 @@ $("field").addEventListener("click", async e => {
   newRound();
 });
 // Låst = rundan avslutas; att avbryta ljudet då skulle låsa spelet.
-$("repeat").addEventListener("click", () => target && !locked && play(`find:${target.ch}`));
+$("repeat").addEventListener("click", () => target && !locked && speak($("field"), [`find:${target.ch}`], 8000));
 
 // Skriv ord
 let word = null;
@@ -523,12 +544,12 @@ const newMonster = () => {
   $("cookies").innerHTML = choices.map(l => `<button class="cookie" data-ch="${l.ch}">${l.ch}</button>`).join("");
   monsterLock = false;
   $("monsterSvg").classList.remove("eat");
-  play(`hungry:${food.ch}`);
+  speak($("cookies"), [`hungry:${food.ch}`], 8000);
 };
 $("cookies").addEventListener("click", async e => {
   const b = e.target.closest("button");
-  if (!b || monsterLock) return;
-  if (b.dataset.ch !== food.ch) { wobble(b); wobble($("monsterSvg")); play(`nope:${b.dataset.ch}`); return; }
+  if (!b || monsterLock || waiting($("cookies"))) return;
+  if (b.dataset.ch !== food.ch) { wobble(b); wobble($("monsterSvg")); speak($("cookies"), [`nope:${b.dataset.ch}`], 4000); return; }
   monsterLock = true;
   const v = visit;
   const mouth = $("mouth").getBoundingClientRect();
@@ -549,7 +570,7 @@ $("cookies").addEventListener("click", async e => {
   if (fed % 5 === 0) { await reward(); if (!still(v)) return; }
   newMonster();
 });
-$("hungryAgain").addEventListener("click", () => food && !monsterLock && play(`hungry:${food.ch}`));
+$("hungryAgain").addEventListener("click", () => food && !monsterLock && speak($("cookies"), [`hungry:${food.ch}`], 8000));
 
 // Sifferpiano: siffran visas och djuren räknas fram ett i taget
 const NUM_PICS = ["", "🐞", "🐸", "🐱", "🐰", "🐥", "🐟", "🐢", "🦆", "🐝"];
@@ -669,7 +690,6 @@ $("countAgain").addEventListener("click", () => {
 // Bockarna Bruse: bockarna går över i sagans ordning, trollet vill ha rätt bokstav
 const GOATS = [{ size: 17, home: 28, park: 92 }, { size: 22, home: 21, park: 84 }, { size: 28, home: 13, park: 75 }];
 const BRIDGE = [[22, 54], [36, 47.3], [50, 45], [64, 47.3], [78, 54]];
-const playSeq = async keys => { for (const k of keys) await play(k); };
 const place = (el, [x, y]) => { el.style.left = x + "%"; el.style.top = y + "%"; };
 // Väntar på tid, inte på animationen (samma skäl som monstret).
 const walk = (el, points, ms) => {
@@ -681,8 +701,15 @@ let goatNo = 0;
 let bruseTarget = null;
 let bruseUsed = [];
 let bruseLock = false;
+const LIVES = 3;
+let lives = LIVES;
+const showLives = () => {
+  $("lives").innerHTML = Array.from({ length: LIVES }, (_, i) =>
+    `<span class="${i < lives ? "" : "lost"}">❤️</span>`).join("");
+};
 const goatEl = i => $("scene").querySelector(`[data-goat="${i}"]`);
-const askTroll = first => playSeq([first ? "trollAsk" : "trollNext", `word:${bruseTarget.ch}`]);
+const trollSays = (keys, maxMs) => speak($("stones"), keys, maxMs);
+const askTroll = first => trollSays([first ? "trollAsk" : "trollNext", `word:${bruseTarget.ch}`], first ? 12000 : 9000);
 const nextGoat = first => {
   bruseTarget = pick(BALLOON_POOL.filter(l => !bruseUsed.includes(l)));
   bruseUsed = [...bruseUsed, bruseTarget];
@@ -696,6 +723,8 @@ const nextGoat = first => {
 const newBruse = () => {
   goatNo = 0;
   bruseUsed = [];
+  lives = LIVES;
+  showLives();
   $("scene").querySelectorAll(".goat,.splash").forEach(el => el.remove());
   $("troll").className = "troll";
   GOATS.forEach((g, i) => {
@@ -711,11 +740,25 @@ const newBruse = () => {
 };
 $("stones").addEventListener("click", async e => {
   const b = e.target.closest("button");
-  if (!b || bruseLock) return;
+  if (!b || bruseLock || waiting($("stones"))) return;
   if (b.dataset.ch !== bruseTarget.ch) {
     wobble(b);
     wobble($("troll").firstChild);
-    playSeq(["trollNo", `letter:${b.dataset.ch}`]);
+    // Samma fel sten kostar bara ett hjärta, annars tar ett barns dubbeltryck alla liv.
+    if (b.classList.contains("tried")) { trollSays(["trollNo", `letter:${b.dataset.ch}`], 4000); return; }
+    b.classList.add("tried");
+    lives--;
+    showLives();
+    if (lives > 0) { trollSays(["trollNo", `letter:${b.dataset.ch}`], 4000); return; }
+    // Trollet vinner: visa rätt svar och börja om sagan
+    bruseLock = true;
+    const v = visit;
+    $("stones").querySelector(`[data-ch="${bruseTarget.ch}"]`).classList.add("right");
+    $("troll").classList.add("up");
+    await play("trollWins");
+    if (!still(v)) return;
+    await sleep(700);
+    if (still(v)) newBruse();
     return;
   }
   bruseLock = true;
